@@ -119,13 +119,13 @@ Veriyi projedeki rolüne göre dört grupta inceliyoruz: (1) eğitim için düny
 
 **Eğitim verisinin ülke dağılımı.** Ülke başına sınır ve inceltmeden sonra eğitim verisi 73 ülkeden 10.536 noktadan oluşuyor. En büyük üç ülkenin (ABD, Fransa, İtalya) payı %25,7. Anavatandan Japonya 555, Çin 495, Güney Kore 488 ve Tayvan 236 noktayla temsil ediliyor.
 
-![Eğitim verisinde ilk 15 ülke](gorseller/ulke_dagilimi.png)
+![Eğitim verisinde ilk 15 ülke](ulke_dagilimi.png)
 
 *Kaynak: GBIF, Kasım 2026 · kokarca/dunya_iklim.csv · Kahverengi Kokarca Colab defteri, hücre 2*
 
 **Türkiye test noktaları.** 105 bağımsız noktanın illere dağılımı: İstanbul 34, Sakarya 10, Kocaeli 8, İzmir 7, Samsun 6, Ankara 6, Trabzon 5, Ordu 4, Bartın 3, Yalova 3; kalan 19 nokta diğer illerde. Noktaların büyük kısmı son üç yıla ait. Bu, hem türün yayılmasını hem de vatandaş gözleminin artmasını yansıtabilir; veri ikisini ayırt etmiyor.
 
-![Türkiye test noktalarının yıllara göre dağılımı](gorseller/turkiye_yil.png)
+![Türkiye test noktalarının yıllara göre dağılımı](turkiye_yil.png)
 
 *Kaynak: GBIF · kokarca/turkiye_test_iklim.csv · her 5 km karede tutulan kaydın yılı*
 
@@ -161,7 +161,7 @@ Model en güçlü baseline'ı 0,10 AUC farkla geçiyor (%95 aralık +0,07 ile +0
 
 **Bölgesel tablo.** Bugün Türkiye'deki kara karelerinin %16,0'sı uygun. Ana sonucumuz olan yakın dönemde (2021–2040) toplam uygun alan neredeyse aynı kalıyor (SSP2-4.5'te %15,5, SSP5-8.5'te %15,4), ama dağılımı şimdiden değişiyor. 2041–2060'ta ise toplam alan da daralıyor (%12,5 ve %11,2). Yani risk önce yer değiştiriyor, sonra küçülüyor: Marmara'dan Karadeniz'e kayıyor.
 
-![Bölgelere göre iklim uygunluğu: bugün, 2021–2040 ve 2041–2060](gorseller/bolge_uygunluk.png)
+![Bölgelere göre iklim uygunluğu: bugün, 2021–2040 ve 2041–2060](bolge_uygunluk.png)
 
 *Kaynak: Kahverengi Kokarca Colab defteri, hücre 3 · WorldClim 2.1 ve CMIP6 (3 model) · ~18 km ızgara · SSP2-4.5*
 
