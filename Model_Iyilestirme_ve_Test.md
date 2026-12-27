@@ -207,6 +207,23 @@ uyum = (np.array(tahminler) >= esik).sum(axis=0) >= 2
 
 Yani 2021–2040 projeksiyonlarında model, eğitimde görmediği bir iklimle karşılaşmıyor.
 
+### İkinci bağımsız doğrulama: Bakanlık verisiyle il düzeyinde test
+
+GBIF kayıtları dışında ikinci bir kaynakla da test yapıldı. Tarım ve Orman Bakanlığı, kokarcanın yoğun olduğu 13 ilde teyakkuza geçtiğini açıkladı: Artvin, Rize, Trabzon, Giresun, Ordu, Samsun, Sinop, Kastamonu, Bartın, Zonguldak, Karabük, Düzce ve Sakarya. Bu liste GBIF'ten tamamen bağımsız ve modelin hiçbir aşamasında kullanılmadı. Soru şu: Model bu 13 ili, diğer 68 ilden daha riskli görüyor mu?
+
+![Bağımsız doğrulama ve samuray arısı tablosu](dogrulama_ve_samuray.png)
+
+| Ölçüt | Sonuç |
+|---|---|
+| 13 yoğun ilden, modele göre bugün en az %50'si uygun olanlar | **12 / 13** (tek istisna Giresun, %46) |
+| Diğer 68 ilden en az %50'si uygun olanlar | 10 / 68 |
+| İl düzeyi AUC (13 yoğun il ve diğer 68 il) | **0,925** |
+| Uygun alan medyanı | Yoğun 13 il: %96 · diğer iller: %0 |
+
+Sonuç: Model, Bakanlığın sahadan bildirdiği yoğun bölgeyi bağımsız olarak büyük ölçüde doğru buluyor. Bu test, Bölüm 4'teki GBIF testinin tek bir veri kaynağına dayanma zayıflığını kapatıyor.
+
+Modelin yüksek risk verdiği ama listede olmayan 10 il de var: İstanbul, Tekirdağ, Kocaeli, Yalova, Kırklareli, Edirne, Bolu, Bursa, Bilecik ve Amasya. Bunların çoğu Marmara'da, ve Bakanlık kaynakları da kokarcanın Marmara'da bulunduğunu belirtiyor. Yani bu iller "yanlış alarm" değil, büyük ihtimalle henüz yoğunluğu düşük olan uygun iller.
+
 ### Gelecek projeksiyonları (son model, yalnızca Türkiye kareleri)
 
 ![Bugün ve gelecek iklim uygunluğu](harita_final.png)
@@ -251,7 +268,32 @@ Bugün tamamen uygun olan iller (%100) şunlar: Bartın, Samsun, Sakarya, Yalova
 3. **Streamlit uygulaması (`uygulama/app.py`):** Senaryo seçimi, il seçimi, harita, seçilen ilin bugün ve gelecek yüzdeleri, tüm iller tablosu ve "model ve sınırlılıklar" açıklaması içeriyor. Bir ilin uygun alanı bugün ya da 2021–2040'ta en az %50 ise uygulama "öncelikli izleme ili" uyarısı gösteriyor.
    - Yerel çalıştırma: `pip install -r requirements.txt` ve ardından `streamlit run app.py`
    - Yayın: GitHub deposu Streamlit Community Cloud'a bağlanacak (planlanan son tarih 8 Ocak).
-4. **Entegrasyon:** Tarım ve Orman Bakanlığı'nın biyolojik mücadele (samuray arısı) salım illeri bilgisi elde edilirse, uygulamaya ek bir katman olarak eklenecek. Bu bilgi modele girdi olarak verilmeyecek, çünkü salımlar zaten kokarcanın bulunduğu illere yapılıyor ve modele dışarıdan sonuç bilgisi sızdırır.
+4. **Entegrasyon:** Samuray arısı salım illeri uygulamaya ayrı bir katman olarak eklendi (Bölüm 5a). Bu bilgi modele girdi olarak verilmiyor.
+
+## 5a. Samuray arısı katmanı (biyolojik mücadele önceliği)
+
+Samuray arısı (*Trissolcus japonicus*), kokarcanın yumurtalarını parazitleyen doğal düşmanı. Bakanlık 2025'te 40 ilde yaklaşık 1.156.000 arı salımı yaptı, ama il listesini yayımlamıyor.
+
+**Neden ayrı bir model kurulmadı?** GBIF'te inceltmeden sonra yalnızca 53 bağımsız samuray arısı kaydı kalıyor ve hiçbiri Türkiye'den değil (bkz. Literatür ve Veri İncelemesi). Bu veriyle güvenilir bir model kurulamaz.
+
+**Neden salım bilgisi kokarca modeline girdi olarak verilmedi?** Salımlar zaten kokarcanın bulunduğu illere yapılıyor. Bu bilgi modele girerse, model kokarcanın yerini iklimden değil salım listesinden "öğrenir". Bu bir veri sızıntısı olur.
+
+**Yapılan:** İl tarım müdürlükleri ve araştırma enstitülerinin 2024–2026 haberleri tek tek tarandı. Salım yapıldığı kaynakla doğrulanabilen **21 il** belirlendi (dosya: `uygulama/samuray_salim.csv`, her il için kaynak bağlantısı içinde): Artvin, Rize, Trabzon, Giresun, Gümüşhane, Ordu, Samsun, Sinop, Amasya, Kastamonu, Bartın, Zonguldak, Karabük, Düzce, Sakarya, Yalova, Bursa, Edirne, Ankara, Eskişehir ve Isparta. Bu iller, modelin 2021–2040 (SSP2-4.5) risk sonucuyla çapraz tabloya kondu:
+
+| | Salım haberi var (21 il) | Salım haberi bulunamadı (60 il) |
+|---|---|---|
+| **2021–40'ta uygun alan ≥ %50 (20 il)** | **15 · Salıma devam**: Bartın, Samsun, Sakarya, Zonguldak, Karabük, Düzce, Yalova, Sinop, Ordu, Trabzon, Rize, Kastamonu, Artvin, Giresun, Edirne | **5 · Öncelikli aday**: İstanbul, Tekirdağ, Kocaeli, Kırklareli, Bolu |
+| **2021–40'ta uygun alan < %50 (61 il)** | **6 · İzle / kaynak kaydırılabilir**: Bursa, Amasya, Gümüşhane, Ankara, Eskişehir, Isparta | 55 · Şimdilik gerek yok |
+
+**Yorum:**
+- **Uyum yüksek.** Gelecekte riskli olan 20 ilin 15'inde salım zaten yapılıyor. Bakanlığın sahadaki önceliği ile modelin iklim temelli önceliği büyük ölçüde örtüşüyor.
+- **Öncelikli adaylar** (İstanbul, Tekirdağ, Kocaeli, Kırklareli, Bolu): İklim 2040'a kadar uygun kalıyor (Bolu'da %70'ten %91'e çıkıyor), ama bu illerde salım haberi bulunamadı. Not: "Haber bulunamadı", salım yapılmadığı anlamına gelmiyor. Bakanlık 40 il diyor, biz 21'ini doğrulayabildik. Bu iller, Bakanlıkla kontrol edilecek ilk liste olarak sunuluyor.
+- **Riski artan ve salım yapılan iller** (Kastamonu %55'ten %92'ye, Ordu, Trabzon, Rize, Artvin, Giresun, Sinop): Salımın sürdürülmesi ve arının bu illerde kalıcı olarak yerleşip yerleşmediğinin izlenmesi önerilir.
+- **İklim uygunluğu düşük ama salım yapılan iller** (Ankara, Eskişehir, Isparta, Gümüşhane, Amasya, Bursa): Burada iki olasılık var. Ya kaynaklar daha riskli illere kaydırılabilir, ya da model bu illeri hafife alıyor. Ankara'da kaçırılan 6 kayıt (Bölüm 4), ikinci olasılığı ciddiye almayı gerektiriyor. Bu yüzden öneri "izlemeye devam" olarak bırakıldı, "salımı durdurun" denmedi.
+
+**Uygulamadaki karşılığı:** Haritada salım yapılan iller yeşil çerçeveyle gösteriliyor. Bir il seçildiğinde, o ilin dört gruptan hangisine girdiği ve salım haberinin kaynağı görünüyor.
+
+**Gelecek çalışma:** Bakanlığın arının kalıcı olarak yerleştiği illere dair izleme verisi açılırsa, aynı yöntemle samuray arısı için de bir iklim modeli kurulabilir. Böylece "kokarcanın yayılacağı ama arının tutunamayacağı" bölgeler, yani biyolojik mücadele açığı, haritalanabilir.
 
 ## 6. Kod
 
@@ -303,7 +345,8 @@ def il_bul(df):
 **Elde edilenler:**
 - **İyileştirme:** Bu veride ince ayar ve ensemble sonucu anlamlı ölçüde değiştirmedi. Bütün denemeler 0,846–0,852 aralığında kaldı. Bu "başarısız" bir deneme değil, önemli bir bulgu: model ayarlara duyarlı değil, kararlı. Sonucu belirleyen, verinin coğrafi kapsamı ve doğru doğrulama yöntemi. Bu yüzden daha basit olan tek HGB modeli tercih edildi.
 - **Doğrulama:** Rastgele bölmenin başarıyı 0,07 puan abarttığı sayısal olarak gösterildi. Mekânsal blok seçimi de böylece gerekçelendirildi.
-- **Test:** Hata bulundu ve düzeltildi. Rastgele test noktalarının %19'u Türkiye dışındaydı. Düzeltilmiş bağımsız testte AUC 0,900 [0,875–0,922], duyarlılık 0,81, özgüllük 0,84, TSS 0,65.
+- **Test:** Hata bulundu ve düzeltildi. Rastgele test noktalarının %19'u Türkiye dışındaydı. Düzeltilmiş bağımsız testte AUC 0,900 [0,875–0,922], duyarlılık 0,81, özgüllük 0,84, TSS 0,65. GBIF'ten bağımsız ikinci testte, Bakanlığın yoğun 13 ilinin 12'si modelde de riskli çıktı (il düzeyi AUC 0,925).
+- **Samuray arısı:** Haberlerden doğrulanan 21 salım ili, modelin gelecek riskiyle karşılaştırıldı. Riskli 20 ilin 15'inde salım var. 5 il (İstanbul, Tekirdağ, Kocaeli, Kırklareli, Bolu) öncelikli aday olarak belirlendi.
 - **Çıktı:** 81 il için bugün ve dört gelecek senaryosu hesaplandı. Model kaydedildi ve Streamlit uygulamasının ilk sürümü hazırlandı.
 
 **Karşılaşılan zorluklar:**
@@ -311,7 +354,7 @@ def il_bul(df):
 2. Ege ve İç Anadolu'daki 20 kayıt kaçırıldı. Model, sıcak-kurak bölgelerdeki ve kentlerdeki bulaşmaları yakalamakta zorlanıyor.
 3. Uzak gelecekte (2041–2060) bazı karelerde iklim, eğitim aralığının dışına çıkıyor (%0,6–1,1). Bu sonuçlar ek bilgi olarak, ihtiyatla sunuldu.
 
-**Sıradaki adımlar (final, 15 Ocak):** Uygulamayı Streamlit Cloud'da yayınlamak, samuray arısı salım illeri katmanını eklemek ve final raporunda il önceliklendirmesini literatürle karşılaştırmak.
+**Sıradaki adımlar (final, 15 Ocak):** Uygulamayı Streamlit Cloud'da yayınlamak, salım il listesini Bakanlıktan resmî olarak teyit etmek ve final raporunda il önceliklendirmesini literatürle karşılaştırmak.
 
 # Kaynaklar
 
@@ -320,6 +363,11 @@ def il_bul(df):
 - Fick, S. E. ve Hijmans, R. J. (2017). WorldClim 2: new 1-km spatial resolution climate surfaces for global land areas. *International Journal of Climatology*, 37(12), 4302–4315.
 - WorldClim CMIP6 iklim projeksiyonları (ACCESS-CM2, MPI-ESM1-2-HR, IPSL-CM6A-LR; SSP2-4.5, SSP5-8.5). https://www.worldclim.org
 - Runfola, D. vd. (2020). geoBoundaries: A global database of political administrative boundaries. *PLoS ONE*, 15(4), e0231866.
+
+**Bakanlık ve kurum kaynakları**
+- Tarım ve Orman Bakanlığı – Kahverengi Kokarca Eylem Planı (2023–2025) ve "207 bin samuray arısı salımı" haberi. https://www.tarimorman.gov.tr
+- Yoğun 13 il listesi: Sözcü, "Önlemler yetersiz kaldı, giderek yayılıyor: 13 il diken üstünde" (Bakanlık açıklamasına dayanarak).
+- İl düzeyi salım kaynakları: `uygulama/samuray_salim.csv` dosyasında her il için bağlantı.
 
 **Yöntem**
 - Roberts, D. R. vd. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*, 40(8), 913–929. doi:10.1111/ecog.02881
